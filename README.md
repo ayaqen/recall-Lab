@@ -9,8 +9,8 @@ Recall Lab is built on two of the best-supported findings in learning research: 
 Use Node.js 22.12 or newer.
 
 ```sh
-git clone https://github.com/ayaqen/recall-lab.git
-cd recall-lab
+git clone https://github.com/ayaqen/recall-Lab.git
+cd recall-Lab
 npm start
 ```
 
@@ -31,7 +31,9 @@ The nearest heading travels with the card, answers can include code blocks, and 
 
 ## Review on your phone
 
-Every push to `main` can publish the review page with GitHub Pages. Turn it on once: **Settings → Pages → Build and deployment → Source: GitHub Actions**. The page then lives at `https://<your-username>.github.io/recall-lab/` and updates whenever you push new notes.
+This copy is published at [ayaqen.github.io/recall-Lab](https://ayaqen.github.io/recall-Lab/) and updates whenever new notes are pushed to `main`.
+
+In your own copy, turn on GitHub Pages once: **Settings → Pages → Build and deployment → Source: GitHub Actions**. The page then lives at `https://<your-username>.github.io/<repository-name>/`. The path is case-sensitive, so match the repository name exactly.
 
 Each browser keeps its own progress. To move between your laptop and phone, use **Settings and backup → Download progress** on one and **Load progress from a file** on the other.
 
