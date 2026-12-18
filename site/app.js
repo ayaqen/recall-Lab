@@ -15,6 +15,8 @@ const ui = {
   notice: $("notice"),
   study: $("study"),
   place: $("card-place"),
+  state: $("card-state"),
+  strip: $("strip"),
   question: $("card-question"),
   answer: $("card-answer"),
   reveal: $("reveal"),
@@ -39,6 +41,7 @@ let queue = [];
 let current = null;
 let revealed = false;
 let lastAnswer = "";
+let sessionGrades = [];
 
 // Storage
 
@@ -198,7 +201,11 @@ function renderRest() {
 function renderCard() {
   const card = cardsById.get(current);
   const course = titles.get(card.course) ?? card.course;
-  ui.place.textContent = card.topic ? `${course} / ${card.topic}` : course;
+  ui.place.textContent = card.topic ? `${course} › ${card.topic}` : course;
+  const state = progress.cards[current];
+  const late = state ? daysBetween(state.due, day) : 0;
+  ui.state.textContent = !state ? "New card" : late > 0 ? `Review, ${plural(late, "day")} late` : "Review";
+  ui.state.dataset.kind = state ? "review" : "new";
   renderText(ui.question, card.question);
   renderText(ui.answer, card.answer);
   ui.answer.hidden = !revealed;
@@ -235,7 +242,24 @@ function renderLedger() {
   ui.ledger.replaceChildren(...rows);
 }
 
+// One segment per card in today's session, coloured by the grade it got.
+function renderStrip() {
+  const total = sessionGrades.length + queue.length;
+  ui.strip.hidden = total === 0;
+  const segment = (className, title) => {
+    const span = document.createElement("span");
+    span.className = className;
+    if (title) span.title = title;
+    return span;
+  };
+  ui.strip.replaceChildren(
+    ...sessionGrades.map((grade) => segment(`seg ${grade}`, grade[0].toUpperCase() + grade.slice(1))),
+    ...queue.map((_, index) => segment(index === 0 ? "seg now" : "seg")),
+  );
+}
+
 function render() {
+  renderStrip();
   ui.study.hidden = !current;
   ui.rest.hidden = Boolean(current);
   if (current) renderCard();
@@ -249,6 +273,7 @@ function render() {
 function rebuild() {
   day = today();
   queue = buildQueue(deck, progress, { day, course: settings.course, newPerDay: settings.newPerDay });
+  sessionGrades = [];
   current = queue[0] ?? null;
   revealed = false;
   render();
@@ -271,6 +296,7 @@ function answer(grade) {
   const result = recordAnswer(progress, current, grade, day);
   progress = result.progress;
   saveProgress();
+  sessionGrades.push(grade);
 
   if (grade === "again") {
     queue = requeue(queue, current);

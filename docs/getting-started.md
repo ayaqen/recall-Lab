@@ -35,7 +35,7 @@ npm start
 
 Open [127.0.0.1:4173](http://127.0.0.1:4173). You will see the first card of *How learning works*, a twelve-card course about the research behind the lab.
 
-![The review page showing a question and its answer on a ruled index card, with four grade buttons below](images/screenshot-review.png)
+![The review page showing the session strip, a question with its answer, and four grade buttons below](images/screenshot-review.png)
 
 1. Read the question and answer it in your head. Saying it out loud or jotting it down is even better.
 2. Press <kbd>Space</kbd> or **Show answer**.
@@ -48,7 +48,7 @@ Open [127.0.0.1:4173](http://127.0.0.1:4173). You will see the first card of *Ho
 | <kbd>3</kbd> | Good | You recalled it correctly |
 | <kbd>4</kbd> | Easy | You knew it instantly |
 
-The line above the card tells you when that card comes back. Cards you mark Again return a few cards later in the same session.
+The line above the card tells you when that card comes back, and the strip at the top fills in with one segment per card, coloured by the grade you gave it: red for Again, amber for Hard, blue for Good and green for Easy. Cards you mark Again return a few cards later in the same session.
 
 ![The review loop: show the answer, grade it, and move to the next card](images/demo-review.gif)
 
@@ -75,7 +75,7 @@ Q: What is a conditioned stimulus?
 A: A once-neutral stimulus that comes to trigger a response after being paired with an unconditioned stimulus.
 ```
 
-![Markdown notes on the left and the index card Recall Lab makes from them on the right](images/notes-to-card.png)
+![Markdown notes on the left and the review card Recall Lab makes from them on the right](images/notes-to-card.png)
 
 Save the file and reload the page: the new card is there. Any Markdown file inside the course folder counts, so you can keep one file per week or per chapter. When you are done editing, run:
 

@@ -20,7 +20,10 @@
 </head>
 <body>
   <header class="bar">
-    <h1 class="wordmark">Recall Lab</h1>
+    <h1 class="wordmark">
+      <svg class="mark" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6.5 10h7M6.5 14h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="17.5" cy="9.8" r="1.6" fill="#6ea8ff"/></svg>
+      Recall Lab
+    </h1>
     <label class="course-picker">
       <span>Course</span>
       <select id="course" disabled>
@@ -30,12 +33,16 @@
   </header>
 
   <main class="desk">
+    <div id="strip" class="strip" aria-hidden="true" hidden></div>
     <p id="summary" class="summary" aria-live="polite">Loading your cards…</p>
     <p id="notice" class="notice" role="status" hidden></p>
 
     <section id="study" class="study" hidden aria-label="Review">
       <article class="card" id="card" aria-labelledby="card-question">
-        <p class="card-place" id="card-place"></p>
+        <header class="card-head">
+          <p class="card-place" id="card-place"></p>
+          <span class="card-state" id="card-state"></span>
+        </header>
         <div class="card-question" id="card-question"></div>
         <div class="card-answer" id="card-answer" tabindex="-1" hidden></div>
       </article>

@@ -46,7 +46,7 @@ Open [127.0.0.1:4173](http://127.0.0.1:4173). A starter course, *How learning wo
 
 Copy `courses/_template` to a new folder such as `courses/intro-to-psychology`, rename the heading in its `README.md`, and write notes as usual. Wherever you want to be tested, add a line beginning with `Q:` and one beginning with `A:`.
 
-![Markdown notes on the left and the index card Recall Lab makes from them on the right](docs/images/notes-to-card.png)
+![Markdown notes on the left and the review card Recall Lab makes from them on the right](docs/images/notes-to-card.png)
 
 The nearest heading travels with the card, answers can include code blocks, and any Markdown file in the course folder counts. Run `npm run check` after editing: it points to any question without an answer, stray `A:` line or repeated question by file and line. [courses/README.md](courses/README.md) has the full format, and [Writing good cards](docs/writing-good-cards.md) shows how to word cards so they stick.
 
@@ -83,6 +83,8 @@ When the day's cards are done, the page says when your next review is, and the *
 | <kbd>2</kbd> | Hard: recalled slowly or partly |
 | <kbd>3</kbd> | Good: recalled correctly |
 | <kbd>4</kbd> | Easy: knew it instantly |
+
+The strip along the top of the page has one segment per card in today's session and fills in with the colour of each grade, so you can see how the session is going at a glance.
 
 ## Why it works this way
 
