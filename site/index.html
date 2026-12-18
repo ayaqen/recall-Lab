@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Review your course notes with retrieval practice and spaced repetition.">
+  <title>Recall Lab</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <h1 class="wordmark">Recall Lab</h1>
+    <label class="course-picker">
+      <span>Course</span>
+      <select id="course" disabled>
+        <option value="all">All courses</option>
+      </select>
+    </label>
+  </header>
+
+  <main class="desk">
+    <p id="summary" class="summary" aria-live="polite">Loading your cards…</p>
+    <p id="notice" class="notice" role="status" hidden></p>
+
+    <section id="study" class="study" hidden aria-label="Review">
+      <article class="card" id="card" aria-labelledby="card-question">
+        <p class="card-place" id="card-place"></p>
+        <div class="card-question" id="card-question"></div>
+        <div class="card-answer" id="card-answer" tabindex="-1" hidden></div>
+      </article>
+
+      <div class="actions">
+        <button type="button" id="reveal" class="reveal">Show answer <kbd>Space</kbd></button>
+        <div id="grades" class="grades" role="group" aria-label="How well did you recall it?" hidden>
+          <button type="button" data-grade="again"><b>Again</b><span>Forgot it</span><kbd>1</kbd></button>
+          <button type="button" data-grade="hard"><b>Hard</b><span>Slow recall</span><kbd>2</kbd></button>
+          <button type="button" data-grade="good"><b>Good</b><span>Recalled it</span><kbd>3</kbd></button>
+          <button type="button" data-grade="easy"><b>Easy</b><span>Instant</span><kbd>4</kbd></button>
+        </div>
+      </div>
+    </section>
+
+    <section id="rest" class="rest" hidden>
+      <h2 id="rest-title"></h2>
+      <p id="rest-body"></p>
+    </section>
+
+    <section class="ledger" aria-labelledby="ledger-title">
+      <h2 id="ledger-title">Courses</h2>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Course</th>
+              <th scope="col">Cards</th>
+              <th scope="col">Studied</th>
+              <th scope="col">Due today</th>
+              <th scope="col"><abbr title="Share of answers in the last 30 days that were not Again">Recall rate</abbr></th>
+            </tr>
+          </thead>
+          <tbody id="ledger"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <details class="settings">
+      <summary>Settings and backup</summary>
+      <div class="settings-body">
+        <label class="field">
+          <span>New cards per day</span>
+          <input id="new-per-day" type="number" inputmode="numeric" min="0" max="200" step="1" value="10">
+        </label>
+        <p class="hint">Your progress is saved in this browser only. Download a copy to move it to another device or browser.</p>
+        <div class="buttons">
+          <button type="button" id="export">Download progress</button>
+          <label class="file-button">
+            <input id="import" type="file" accept="application/json,.json">
+            <span>Load progress from a file</span>
+          </label>
+          <button type="button" id="clear" class="danger">Clear progress</button>
+        </div>
+      </div>
+    </details>
+  </main>
+
+  <footer class="foot">
+    <p>Cards come from the Markdown notes in <code>courses/</code>. Scheduling uses SM-2; the reasons are in the README.</p>
+  </footer>
+</body>
+</html>

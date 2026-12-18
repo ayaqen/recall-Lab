@@ -1,0 +1,498 @@
+/* Recall Lab: an exam blue book on a desk, with one ruled index card on it. */
+
+:root {
+  --desk: #e3e8ef;
+  --card: #ffffff;
+  --ink: #1c2a3a;
+  --ink-soft: #4f5f72;
+  --pen: #24508f;
+  --bluebook: #2f5d9e;
+  --bluebook-deep: #234a80;
+  --ruling: #c6d6ec;
+  --margin: #d2464b;
+  --again: #b3343a;
+  --edge: #b6c3d4;
+  --focus: #1b4fa8;
+  --rule: 1.75rem;
+  --header: 3.5rem;
+  --serif: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --desk: #0f1722;
+    --card: #19222f;
+    --ink: #e4ebf4;
+    --ink-soft: #a3b2c4;
+    --pen: #93b8ee;
+    --bluebook: #2f5d9e;
+    --bluebook-deep: #3d6fb6;
+    --ruling: #2a3a50;
+    --margin: #e0696d;
+    --again: #f0898c;
+    --edge: #364860;
+    --focus: #9cc0f5;
+    color-scheme: dark;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--desk);
+  color: var(--ink);
+  font: 1rem/1.5 var(--sans);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* The blue book cover */
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.875rem clamp(1rem, 4vw, 2.5rem);
+  background: var(--bluebook);
+  color: #fff;
+}
+
+.bar :focus-visible {
+  outline-color: #fff;
+}
+
+.wordmark {
+  margin: 0;
+  white-space: nowrap;
+  font: 600 1.375rem/1.2 var(--serif);
+  letter-spacing: 0.01em;
+}
+
+.course-picker {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.course-picker select {
+  max-width: min(16rem, 50vw);
+  min-height: 2.5rem;
+  padding: 0 0.5rem;
+  border: 1px solid rgb(255 255 255 / 0.6);
+  border-radius: 6px;
+  background: #fff;
+  color: #1c2a3a;
+  font: inherit;
+  font-size: 1rem;
+}
+
+/* The desk */
+
+.desk {
+  flex: 1;
+  width: 100%;
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.5rem clamp(1rem, 4vw, 2rem) 3rem;
+}
+
+.summary {
+  margin: 0 0 1rem;
+  color: var(--ink-soft);
+}
+
+.notice {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--margin);
+  background: var(--card);
+  border-radius: 0 6px 6px 0;
+}
+
+/* The index card: a red header rule, then blue ruling every line */
+
+.card {
+  min-height: calc(var(--header) + 2px + var(--rule) * 6);
+  padding: 0 clamp(1rem, 4vw, 1.75rem) var(--rule);
+  border-radius: 4px;
+  background:
+    linear-gradient(var(--margin), var(--margin)) 0 var(--header) / 100% 2px no-repeat,
+    linear-gradient(var(--card), var(--card)) 0 0 / 100% var(--header) no-repeat,
+    linear-gradient(to bottom, transparent calc(var(--rule) - 1px), var(--ruling) 0) 0 calc(var(--header) + 2px) / 100% var(--rule) repeat-y,
+    var(--card);
+  box-shadow:
+    0 1px 0 rgb(28 42 58 / 0.08),
+    0 12px 28px -14px rgb(28 42 58 / 0.35);
+  font-family: var(--serif);
+  font-size: 1.1875rem;
+  line-height: var(--rule);
+  overflow-wrap: anywhere;
+}
+
+.card-place {
+  display: flex;
+  align-items: flex-end;
+  height: var(--header);
+  margin: 0 0 2px;
+  padding-bottom: 0.4rem;
+  color: var(--ink-soft);
+  font: 0.875rem/1.3 var(--sans);
+}
+
+.card-question,
+.card-answer {
+  white-space: pre-wrap;
+}
+
+.card-question p,
+.card-answer p {
+  margin: 0;
+}
+
+.card-answer {
+  margin-top: var(--rule);
+  color: var(--pen);
+}
+
+.card-answer:focus {
+  outline: none;
+}
+
+.card-answer:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+}
+
+.card code {
+  font-family: var(--mono);
+  font-size: 0.85em;
+}
+
+.card pre {
+  margin: 0;
+  padding: 0 0.5rem;
+  font: 0.8em/var(--rule) var(--mono);
+  background: color-mix(in srgb, var(--desk) 55%, transparent);
+  border-radius: 3px;
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.card pre code {
+  font-size: 1em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card-answer:not([hidden]) {
+    animation: write-in 180ms ease-out;
+  }
+}
+
+@keyframes write-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Answer buttons */
+
+.actions {
+  margin-top: 1.25rem;
+}
+
+button,
+.file-button span {
+  font: inherit;
+  cursor: pointer;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.5em;
+  padding: 0 0.35em;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  font: 0.75rem/1.5 var(--sans);
+  text-align: center;
+  opacity: 0.75;
+}
+
+@media (pointer: coarse) {
+  kbd {
+    display: none;
+  }
+}
+
+.reveal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3.25rem;
+  border: 0;
+  border-radius: 6px;
+  background: var(--bluebook);
+  color: #fff;
+  font-weight: 600;
+  font-size: 1.0625rem;
+}
+
+.reveal:hover {
+  background: var(--bluebook-deep);
+}
+
+.grades {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+}
+
+.grades button {
+  display: grid;
+  justify-items: center;
+  gap: 0.125rem;
+  min-height: 4.5rem;
+  padding: 0.5rem 0.25rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--ink);
+}
+
+.grades button:hover {
+  border-color: var(--bluebook);
+}
+
+.grades b {
+  font-size: 1.0625rem;
+}
+
+.grades span {
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+}
+
+.grades [data-grade="again"] b {
+  color: var(--again);
+}
+
+@media (max-width: 34rem) {
+  .grades {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .course-picker span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+}
+
+/* Done for the day */
+
+.rest {
+  padding: 1.5rem 0 0.5rem;
+}
+
+.rest h2 {
+  margin: 0 0 0.5rem;
+  font: 600 1.5rem/1.3 var(--serif);
+}
+
+.rest p {
+  margin: 0;
+  max-width: 36rem;
+  color: var(--ink-soft);
+}
+
+/* Courses table */
+
+.ledger {
+  margin-top: 2.5rem;
+}
+
+.ledger h2,
+.settings summary {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--edge);
+  text-align: right;
+  white-space: nowrap;
+}
+
+th:first-child,
+td:first-child {
+  padding-left: 0;
+  text-align: left;
+  white-space: normal;
+}
+
+th {
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+@media (max-width: 34rem) {
+  th,
+  td {
+    padding: 0.5rem 0.375rem;
+  }
+
+  th {
+    white-space: normal;
+  }
+}
+
+abbr[title] {
+  text-decoration: underline dotted;
+  cursor: help;
+}
+
+/* Settings */
+
+.settings {
+  margin-top: 2rem;
+}
+
+.settings summary {
+  cursor: pointer;
+  width: fit-content;
+}
+
+.settings-body {
+  padding: 0.25rem 0 0;
+}
+
+.field {
+  display: grid;
+  gap: 0.25rem;
+  width: fit-content;
+}
+
+.field span {
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.field input {
+  width: 7rem;
+  min-height: 2.5rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+}
+
+.hint {
+  max-width: 34rem;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.buttons button,
+.file-button span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 0.875rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 0.9375rem;
+}
+
+.buttons button:hover,
+.file-button:hover span {
+  border-color: var(--bluebook);
+}
+
+.buttons .danger {
+  color: var(--again);
+}
+
+.file-button {
+  position: relative;
+}
+
+.file-button input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.file-button:focus-within span {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.foot {
+  padding: 1rem clamp(1rem, 4vw, 2.5rem) 1.5rem;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.foot p {
+  margin: 0;
+}
+
+.foot code {
+  font-family: var(--mono);
+}
