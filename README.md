@@ -15,7 +15,18 @@
 
 Recall Lab is built on two of the best-supported findings in learning research: pulling an answer out of memory teaches more than rereading it, and spreading that practice over days beats cramming. Your notes stay plain Markdown in `courses/`. Your review history stays in your browser. Nothing needs an account, an API key or a package install.
 
-![Reviewing cards: show the answer, grade how well you recalled it, and move to the next card](docs/images/demo-review.gif)
+## How it works
+
+![An animated walkthrough in six steps: write cards in your notes, check them, answer from memory, grade yourself, cards come back after growing gaps, and courses take turns](docs/images/explainer.gif)
+
+1. **Write.** In any Markdown file under `courses/`, a line starting with `Q:` and one starting with `A:` make a card.
+2. **Check.** `npm run check` finds a missing answer or a repeated question and names the file and line.
+3. **Recall.** The review page shows the question first. Answer it from memory, then reveal the answer.
+4. **Grade.** Again, Hard, Good or Easy tells the scheduler how well you knew it.
+5. **Space out.** Each success pushes the card further out: answer Good every time and it returns after 1, 6, 15, then 38 days. Again brings it back tomorrow and later in the same session.
+6. **Mix.** Reviewing all courses together alternates their cards.
+
+Watch it at full quality on [the walkthrough page](https://ayaqen.github.io/recall-Lab/explainer/).
 
 ## Start in two minutes
 
@@ -28,6 +39,8 @@ npm start
 ```
 
 Open [127.0.0.1:4173](http://127.0.0.1:4173). A starter course, *How learning works*, explains the research behind the lab in twelve cards. The [getting started guide](docs/getting-started.md) walks through your first session, your first course and studying on your phone.
+
+![Reviewing cards in the real app: show the answer, grade how well you recalled it, and move to the next card](docs/images/demo-review.gif)
 
 ## From notes to cards
 
@@ -116,7 +129,7 @@ A card's progress is tied to the words of its question. Fixing capitals or spaci
 | Path | Contents |
 | --- | --- |
 | `courses/` | Your notes, one folder per course, plus `_template` and `_examples` to copy from |
-| `docs/` | Guides and the images in this README |
+| `docs/` | Guides, the images in this README, and the walkthrough animation in `docs/explainer` |
 | `src/` | Parser, scheduler, progress and session logic, shared by Node and the browser |
 | `lib/` | Course loading and the local server (Node only) |
 | `site/` | The review page |
@@ -125,7 +138,7 @@ A card's progress is tied to the words of its question. Fixing capitals or spaci
 
 ## About the images
 
-The scenes around the devices (the library, the lab, the hand holding the phone) were generated with [Higgsfield](https://higgsfield.ai). What appears on every screen is a real screenshot of Recall Lab placed onto the generated display, and the review demos are real recordings of the page.
+The scenes around the devices (the library, the lab, the hand holding the phone) were generated with [Higgsfield](https://higgsfield.ai). What appears on every screen is a real screenshot of Recall Lab placed onto the generated display, and the review demos are real recordings of the page. The six-step walkthrough is an HTML animation in [docs/explainer](docs/explainer/index.html), recorded frame by frame.
 
 ## License
 

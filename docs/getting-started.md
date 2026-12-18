@@ -4,6 +4,10 @@ This guide takes you from nothing to your first review session, then to your own
 
 ![A laptop showing Recall Lab on a study table in a library commons at dusk](images/hero-library.webp)
 
+Here is the whole process in thirty seconds:
+
+![An animated walkthrough of the six steps: write, check, recall, grade, space out and mix](images/explainer.gif)
+
 ## 1. Install Node.js
 
 Recall Lab needs [Node.js](https://nodejs.org/en/download) 22.12 or newer and nothing else. Check what you have:

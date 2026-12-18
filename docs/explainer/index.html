@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Recall Lab works</title>
+<style>
+  :root {
+    --desk: #e3e8ef;
+    --card: #ffffff;
+    --ink: #1c2a3a;
+    --ink-soft: #4f5f72;
+    --pen: #24508f;
+    --bluebook: #2f5d9e;
+    --ruling: #c6d6ec;
+    --margin: #d2464b;
+    --edge: #b6c3d4;
+    --editor: #172233;
+    --editor-ink: #dbe4ef;
+    --editor-dim: #7f91a8;
+    --ok: #3f8f5f;
+    --teal: #2b7a78;
+    --amber: #b7791f;
+    --serif: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, "DejaVu Serif", serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #c9d3df; }
+  body { display: grid; place-items: center; min-height: 100vh; font-family: var(--sans); color: var(--ink); }
+  #frame { position: relative; width: 960px; height: 540px; overflow: hidden; background: var(--desk); }
+
+  /* Step rail: the six steps are a sequence, so they are numbered. */
+  .rail { position: absolute; inset: 0 0 auto 0; height: 56px; display: flex; align-items: center; gap: 8px; padding: 0 32px; background: var(--bluebook); color: #fff; }
+  .rail b { font: 600 17px/1 var(--serif); margin-right: auto; letter-spacing: .01em; }
+  .rail ol { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .rail li { display: flex; align-items: center; gap: 7px; height: 30px; padding: 0 11px 0 5px; border-radius: 15px; font-size: 13px; color: rgb(255 255 255 / .72); }
+  .rail li span { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid rgb(255 255 255 / .55); font-size: 11px; font-weight: 600; }
+  .rail li.done { color: rgb(255 255 255 / .9); }
+  .rail li.done span { background: rgb(255 255 255 / .22); border-color: transparent; }
+  .rail li.now { background: #fff; color: var(--bluebook); font-weight: 600; }
+  .rail li.now span { background: var(--bluebook); color: #fff; border-color: var(--bluebook); }
+
+  .caption { position: absolute; left: 48px; right: 48px; top: 82px; }
+  .caption h1 { margin: 0; font: 600 30px/1.2 var(--serif); }
+  .caption p { margin: 8px 0 0; max-width: 760px; font-size: 16px; line-height: 1.45; color: var(--ink-soft); }
+  .caption code { font: 14px var(--mono); background: rgb(47 93 158 / .1); padding: 1px 5px; border-radius: 4px; color: var(--ink); }
+
+  .scene { position: absolute; left: 48px; right: 48px; top: 196px; bottom: 32px; opacity: 0; }
+
+  /* 1. Editor */
+  .window { border-radius: 10px; overflow: hidden; box-shadow: 0 18px 40px -22px rgb(28 42 58 / .55); }
+  .window .bar { display: flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px; background: #0f1826; color: var(--editor-dim); font: 12px var(--mono); }
+  .window .bar i { width: 10px; height: 10px; border-radius: 50%; background: #2c3a4f; }
+  .window .bar em { margin-left: 10px; font-style: normal; }
+  .editor { background: var(--editor); color: var(--editor-ink); padding: 16px 20px 18px; font: 15px/1.75 var(--mono); min-height: 262px; }
+  .editor .ln { display: block; white-space: pre-wrap; border-radius: 4px; padding: 0 6px; margin: 0 -6px; }
+  .editor .h { color: #8fb4ec; font-weight: 600; }
+  .editor .dim { color: var(--editor-dim); }
+  .editor .key { color: #f0b46a; }
+  .editor .ln.lit { background: rgb(143 180 236 / .12); }
+  .cursor { display: inline-block; width: 8px; height: 17px; margin-left: 1px; vertical-align: -3px; background: #8fb4ec; }
+
+  /* 2. Terminal */
+  .term { background: #0f1826; color: var(--editor-ink); padding: 18px 22px; font: 16px/1.8 var(--mono); min-height: 150px; }
+  .term .prompt { color: #8fb4ec; }
+  .term .okline { color: #9fd3b0; }
+  .term .tick { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 8px; border-radius: 50%; background: var(--ok); color: #fff; font: 700 12px var(--sans); vertical-align: 2px; }
+  .files { display: flex; gap: 10px; margin-top: 16px; }
+  .files span { padding: 6px 12px; border-radius: 6px; background: #fff; border: 1px solid var(--edge); font: 13px var(--mono); color: var(--ink-soft); }
+
+  /* 3–4. Card, as the review page draws it */
+  .status { height: 24px; margin: 0 0 6px; font-size: 14px; color: var(--ink-soft); }
+  .card { width: 560px; padding: 0 26px 18px; border-radius: 4px; background:
+      linear-gradient(var(--margin), var(--margin)) 0 46px / 100% 2px no-repeat,
+      linear-gradient(var(--card), var(--card)) 0 0 / 100% 46px no-repeat,
+      linear-gradient(to bottom, transparent 27px, var(--ruling) 0) 0 48px / 100% 28px repeat-y,
+      var(--card);
+    box-shadow: 0 1px 0 rgb(28 42 58 / .08), 0 14px 30px -16px rgb(28 42 58 / .4);
+    font: 18px/28px var(--serif); min-height: 186px; }
+  .card .place { height: 46px; margin: 0 0 2px; display: flex; align-items: flex-end; padding-bottom: 6px; font: 13px/1.3 var(--sans); color: var(--ink-soft); }
+  .card .answer { margin-top: 28px; color: var(--pen); }
+  .row { display: flex; gap: 28px; align-items: flex-start; }
+  .side { flex: 1; padding-top: 30px; }
+  .reveal { display: flex; align-items: center; justify-content: center; gap: 10px; width: 260px; height: 46px; border-radius: 6px; background: var(--bluebook); color: #fff; font-weight: 600; font-size: 15px; }
+  .reveal kbd, .grade kbd { font: 11px/1.5 var(--sans); border: 1px solid currentColor; border-radius: 4px; padding: 0 5px; opacity: .8; }
+  .think { margin-top: 18px; width: 260px; }
+  .think small { display: block; font-size: 13px; color: var(--ink-soft); margin-bottom: 6px; }
+  .think .track { height: 6px; border-radius: 3px; background: #cdd6e2; overflow: hidden; }
+  .think .fill { height: 100%; width: 0; background: var(--bluebook); }
+  .grades { display: grid; grid-template-columns: repeat(2, 128px); gap: 8px; }
+  .grade { display: grid; justify-items: center; gap: 1px; height: 70px; padding-top: 9px; border-radius: 6px; background: #fff; border: 1px solid var(--edge); }
+  .grade b { font-size: 15px; }
+  .grade small { font-size: 12px; color: var(--ink-soft); }
+  .grade.again b { color: #b3343a; }
+  .grade.picked { border: 2px solid var(--bluebook); background: #eaf1fb; }
+
+  /* 5. Timeline */
+  .timeline { position: relative; height: 250px; }
+  .axis { position: absolute; left: 30px; right: 30px; top: 150px; height: 3px; border-radius: 2px; background: #b9c6d6; }
+  .mark { position: absolute; top: 141px; width: 21px; height: 21px; margin-left: -10px; border-radius: 50%; background: var(--desk); border: 3px solid #b9c6d6; }
+  .mark.hit { border-color: var(--bluebook); background: #fff; }
+  .mlabel { position: absolute; top: 172px; width: 90px; margin-left: -45px; text-align: center; font-size: 14px; font-weight: 600; color: var(--ink-soft); }
+  .gap { position: absolute; top: 96px; text-align: center; font-size: 14px; color: var(--bluebook); font-weight: 600; }
+  .gap svg { display: block; margin: 4px auto 0; overflow: visible; }
+  .chip { position: absolute; top: 108px; width: 64px; height: 40px; margin-left: -32px; border-radius: 3px; background:
+      linear-gradient(var(--margin), var(--margin)) 0 10px / 100% 1.5px no-repeat,
+      linear-gradient(to bottom, transparent 8px, var(--ruling) 0) 0 13px / 100% 9px repeat-y, #fff;
+    box-shadow: 0 8px 16px -8px rgb(28 42 58 / .55); }
+  .again-note { position: absolute; left: 30px; top: 214px; font-size: 14px; color: var(--ink-soft); }
+  .again-note b { color: #b3343a; }
+
+  /* 6. Courses take turns */
+  .mix { display: grid; grid-template-columns: 300px 1fr; gap: 40px; height: 100%; }
+  .lanes { display: grid; gap: 14px; align-content: start; padding-top: 6px; }
+  .lane { display: flex; align-items: center; gap: 10px; }
+  .lane .name { width: 150px; font-size: 14px; font-weight: 600; }
+  .slot { width: 36px; height: 26px; border-radius: 3px; }
+  .queue-wrap small { display: block; font-size: 13px; color: var(--ink-soft); margin-bottom: 10px; }
+  .queue { position: relative; height: 60px; }
+  .qchip { position: absolute; top: 0; width: 46px; height: 60px; border-radius: 4px; box-shadow: 0 6px 14px -8px rgb(28 42 58 / .6); }
+  .c0 { background: var(--bluebook); } .c1 { background: var(--teal); } .c2 { background: var(--amber); }
+  .legend { margin-top: 24px; font-size: 14px; color: var(--ink-soft); }
+
+  /* End */
+  .end { display: grid; place-items: center; text-align: center; height: 100%; }
+  .end h2 { margin: 0; font: 600 46px/1.1 var(--serif); }
+  .end p { margin: 10px 0 22px; font-size: 18px; color: var(--ink-soft); }
+  .end code { font: 16px var(--mono); padding: 10px 18px; border-radius: 8px; background: var(--editor); color: var(--editor-ink); }
+</style>
+</head>
+<body>
+<div id="frame" role="img" aria-label="An animated walkthrough of Recall Lab in six steps: write cards in your notes, check them, answer from memory, grade yourself, cards come back at growing intervals, and courses take turns.">
+  <header class="rail">
+    <b>Recall Lab</b>
+    <ol id="rail">
+      <li><span>1</span>Write</li>
+      <li><span>2</span>Check</li>
+      <li><span>3</span>Recall</li>
+      <li><span>4</span>Grade</li>
+      <li><span>5</span>Space out</li>
+      <li><span>6</span>Mix</li>
+    </ol>
+  </header>
+
+  <div class="caption"><h1 id="title"></h1><p id="sub"></p></div>
+
+  <section class="scene" id="s-write">
+    <div class="window">
+      <div class="bar"><i></i><i></i><i></i><em>courses/learning-science/README.md</em></div>
+      <div class="editor">
+        <span class="ln h" id="w1">## Retrieval practice</span>
+        <span class="ln">&nbsp;</span>
+        <span class="ln dim" id="w2">Pulling an idea out of memory changes the memory.</span>
+        <span class="ln">&nbsp;</span>
+        <span class="ln" id="wq"><span class="key">Q:</span> <span id="wqt"></span><span class="cursor" id="cq"></span></span>
+        <span class="ln" id="wa"><span class="key">A:</span> <span id="wat"></span><span class="cursor" id="ca"></span></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene" id="s-check">
+    <div class="window">
+      <div class="bar"><i></i><i></i><i></i><em>Terminal</em></div>
+      <div class="term">
+        <div><span class="prompt">$</span> <span id="cmd"></span><span class="cursor" id="ccmd"></span></div>
+        <div class="okline" id="out"><span class="tick">✓</span>1 course, 12 cards. No problems found.</div>
+      </div>
+    </div>
+    <div class="files" id="files"><span>Missing answer? File and line.</span><span>Repeated question? File and line.</span></div>
+  </section>
+
+  <section class="scene" id="s-card">
+    <p class="status" id="status"></p>
+    <div class="row">
+      <article class="card">
+        <p class="place">How learning works / Retrieval practice</p>
+        <div>What is the testing effect?</div>
+        <div class="answer" id="answer">Retrieving information from memory improves long-term retention more than spending the same time restudying it.</div>
+      </article>
+      <div class="side">
+        <div id="recall-side">
+          <div class="reveal" id="reveal">Show answer <kbd>Space</kbd></div>
+          <div class="think" id="think"><small>Answer it in your head first</small><div class="track"><div class="fill" id="fill"></div></div></div>
+        </div>
+        <div class="grades" id="grades">
+          <div class="grade again"><b>Again</b><small>Forgot it</small><kbd>1</kbd></div>
+          <div class="grade"><b>Hard</b><small>Slow recall</small><kbd>2</kbd></div>
+          <div class="grade" id="good"><b>Good</b><small>Recalled it</small><kbd>3</kbd></div>
+          <div class="grade"><b>Easy</b><small>Instant</small><kbd>4</kbd></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene" id="s-space">
+    <div class="timeline" id="timeline">
+      <div class="axis"></div>
+      <div class="again-note" id="again-note">Forgot it? <b>Again</b> brings the card back tomorrow, and later in the same session.</div>
+    </div>
+  </section>
+
+  <section class="scene" id="s-mix">
+    <div class="mix">
+      <div class="lanes" id="lanes"></div>
+      <div class="queue-wrap">
+        <small>Today's session, reviewing all courses</small>
+        <div class="queue" id="queue"></div>
+        <p class="legend">Round-robin order: one card from each course, then the next from each.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene" id="s-end">
+    <div class="end"><div><h2>Recall Lab</h2><p>Notes in, retrieval practice out.</p><code>npm start</code></div></div>
+  </section>
+</div>
+
+<script>
+  const LENGTH = 30;
+  const SCENES = [
+    { id: "s-write", from: 0, to: 6, step: 0, title: "Write cards in your notes",
+      sub: "In any Markdown file under <code>courses/</code>, a line starting with <code>Q:</code> and one starting with <code>A:</code> make a card." },
+    { id: "s-check", from: 6, to: 9, step: 1, title: "Check your notes",
+      sub: "<code>npm run check</code> finds a missing answer or a repeated question and names the file and line." },
+    { id: "s-card", from: 9, to: 13, step: 2, title: "Answer from memory",
+      sub: "The question comes first. Pulling the answer out of memory is what makes it stick." },
+    { id: "s-card", from: 13, to: 16, step: 3, title: "Grade yourself honestly",
+      sub: "Again, Hard, Good or Easy tells the scheduler how well you knew it." },
+    { id: "s-space", from: 16, to: 22, step: 4, title: "Each success spaces it further out",
+      sub: "Answer Good each time and this card comes back after 1, 6, 15, then 38 days." },
+    { id: "s-mix", from: 22, to: 26.5, step: 5, title: "Courses take turns",
+      sub: "Reviewing all courses together mixes their cards: interleaved practice, the third idea the lab is built on." },
+    { id: "s-end", from: 26.5, to: 30, step: 6, title: "", sub: "" },
+  ];
+  const Q = "What is the testing effect?";
+  const A = "Retrieving information from memory improves long-term retention more than spending the same time restudying it.";
+  const CMD = "npm run check";
+  // Days 0, 1, 7, 22, 60, placed on a square-root scale so the early steps stay readable.
+  const DAYS = [0, 1, 7, 22, 60];
+  const LABELS = ["Today", "Day 1", "Day 7", "Day 22", "Day 60"];
+  const GAPS = ["1 day", "6 days", "15 days", "38 days"];
+  const COURSES = ["How learning works", "Programming basics", "Statistics"];
+
+  const $ = (id) => document.getElementById(id);
+  const clamp = (x) => Math.max(0, Math.min(1, x));
+  const seg = (t, a, b) => clamp((t - a) / (b - a));
+  const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+  const type = (text, p) => text.slice(0, Math.round(text.length * clamp(p)));
+  const blink = (t) => (Math.floor(t * 2.2) % 2 === 0 ? 1 : 0);
+
+  // Build the timeline and the lanes once.
+  const timeline = $("timeline");
+  const width = 864 - 60;
+  const xOf = (d) => 30 + (Math.sqrt(d) / Math.sqrt(60)) * width;
+  const marks = DAYS.map((d, i) => {
+    const m = document.createElement("div"); m.className = "mark"; m.style.left = `${xOf(d)}px`; timeline.append(m);
+    const l = document.createElement("div"); l.className = "mlabel"; l.style.left = `${xOf(d)}px`; l.textContent = LABELS[i]; timeline.append(l);
+    return m;
+  });
+  const gaps = GAPS.map((g, i) => {
+    const el = document.createElement("div"); el.className = "gap";
+    const x0 = xOf(DAYS[i]), x1 = xOf(DAYS[i + 1]);
+    el.style.left = `${x0}px`; el.style.width = `${x1 - x0}px`;
+    el.innerHTML = `${g}<svg width="${x1 - x0}" height="14"><path d="M4 12 Q ${(x1 - x0) / 2} -6 ${x1 - x0 - 4} 12" fill="none" stroke="#2f5d9e" stroke-width="2" stroke-dasharray="4 4"/></svg>`;
+    timeline.append(el); return el;
+  });
+  const chip = document.createElement("div"); chip.className = "chip"; timeline.append(chip);
+
+  const lanes = $("lanes"), queue = $("queue");
+  const slots = [];
+  COURSES.forEach((name, c) => {
+    const lane = document.createElement("div"); lane.className = "lane";
+    lane.innerHTML = `<span class="name">${name}</span>`;
+    slots[c] = [];
+    for (let k = 0; k < 3; k++) { const s = document.createElement("div"); s.className = `slot c${c}`; lane.append(s); slots[c].push(s); }
+    lanes.append(lane);
+  });
+  const order = [];
+  for (let k = 0; k < 3; k++) for (let c = 0; c < 3; c++) order.push([c, k]);
+  const qchips = order.map(([c], i) => { const q = document.createElement("div"); q.className = `qchip c${c}`; q.style.left = `${i * 54}px`; queue.append(q); return q; });
+
+  const railItems = [...document.querySelectorAll("#rail li")];
+  let shownTitle = null;
+
+  function render(t) {
+    t = ((t % LENGTH) + LENGTH) % LENGTH;
+    const scene = SCENES.find((s) => t >= s.from && t < s.to) ?? SCENES[SCENES.length - 1];
+
+    railItems.forEach((li, i) => {
+      li.className = i < scene.step ? "done" : i === scene.step ? "now" : "";
+    });
+    if (shownTitle !== scene.title) {
+      $("title").textContent = scene.title; $("sub").innerHTML = scene.sub; shownTitle = scene.title;
+    }
+    const capIn = seg(t, scene.from, scene.from + 0.35);
+    document.querySelector(".caption").style.opacity = scene.id === "s-end" ? 0 : capIn;
+
+    // Scene visibility with short cross-fades.
+    for (const id of ["s-write", "s-check", "s-card", "s-space", "s-mix", "s-end"]) {
+      const parts = SCENES.filter((s) => s.id === id);
+      const from = parts[0].from, to = parts[parts.length - 1].to;
+      const o = Math.min(seg(t, from, from + 0.4), 1 - seg(t, to - 0.3, to));
+      const el = $(id); el.style.opacity = o; el.style.transform = `translateY(${(1 - ease(seg(t, from, from + 0.4))) * 10}px)`;
+    }
+
+    // 1. Write
+    $("wqt").textContent = type(Q, seg(t, 1.0, 2.4));
+    $("wat").textContent = type(A, seg(t, 2.7, 4.9));
+    $("cq").style.opacity = t < 2.6 ? blink(t) : 0;
+    $("ca").style.opacity = t >= 2.6 && t < 6 ? blink(t) : 0;
+    $("wq").classList.toggle("lit", t > 5.0);
+    $("wa").classList.toggle("lit", t > 5.0);
+
+    // 2. Check
+    $("cmd").textContent = type(CMD, seg(t, 6.5, 7.4));
+    $("ccmd").style.opacity = t < 7.6 ? blink(t) : 0;
+    $("out").style.opacity = seg(t, 7.7, 7.9);
+    $("files").style.opacity = seg(t, 8.0, 8.3);
+
+    // 3. Recall
+    const recallPhase = t < 13;
+    $("fill").style.width = `${seg(t, 9.6, 11.6) * 100}%`;
+    const pressed = t > 11.8 && t < 12.1;
+    $("reveal").style.background = pressed ? "#234a80" : "";
+    $("reveal").style.transform = pressed ? "scale(.98)" : "";
+    $("answer").style.opacity = seg(t, 12.0, 12.3);
+    $("recall-side").style.display = recallPhase ? "" : "none";
+    // 4. Grade
+    $("grades").style.display = recallPhase ? "none" : "grid";
+    $("grades").style.opacity = seg(t, 13.0, 13.3);
+    $("good").classList.toggle("picked", t > 14.2);
+    $("status").textContent = t > 14.5 ? "That card comes back tomorrow." : "";
+
+    // 5. Space out: the card hops along the timeline.
+    const hops = [[16.6, 17.2], [17.7, 18.3], [18.8, 19.4], [19.9, 20.5]];
+    let x = xOf(0), lift = 0;
+    hops.forEach(([a, b], i) => {
+      const p = ease(seg(t, a, b));
+      if (t >= a) { x = xOf(DAYS[i]) + (xOf(DAYS[i + 1]) - xOf(DAYS[i])) * p; lift = Math.sin(Math.PI * p) * 46; }
+      gaps[i].style.opacity = seg(t, b - 0.1, b + 0.2);
+      marks[i + 1].classList.toggle("hit", t >= b);
+    });
+    marks[0].classList.toggle("hit", t >= 16.4);
+    chip.style.left = `${x}px`; chip.style.transform = `translateY(${-lift}px)`;
+    chip.style.opacity = seg(t, 16.2, 16.5);
+    $("again-note").style.opacity = seg(t, 20.8, 21.1);
+
+    // 6. Mix: chips move from their lanes into the queue in round-robin order.
+    order.forEach(([c, k], i) => {
+      const a = 22.7 + i * 0.32, p = ease(seg(t, a, a + 0.3));
+      qchips[i].style.opacity = p; qchips[i].style.transform = `translateY(${(1 - p) * -18}px)`;
+      slots[c][k].style.opacity = 1 - 0.75 * p;
+    });
+  }
+
+  window.render = render;
+  if (!new URLSearchParams(location.search).has("manual")) {
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const start = performance.now();
+    const tick = (now) => {
+      const t = (now - start) / 1000;
+      // With reduced motion, hold each step's finished state instead of animating it.
+      render(reduce ? (SCENES.find((s) => t % LENGTH < s.to) ?? SCENES[0]).to - 0.05 : t);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  } else {
+    render(0);
+  }
+</script>
+</body>
+</html>

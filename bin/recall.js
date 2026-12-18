@@ -59,6 +59,7 @@ async function build(folder = "_site") {
   await mkdir(path.join(out, "src"), { recursive: true });
   await cp(path.join(repoRoot, "site"), out, { recursive: true });
   await cp(path.join(repoRoot, "src"), path.join(out, "src"), { recursive: true });
+  await cp(path.join(repoRoot, "docs", "explainer", "index.html"), path.join(out, "explainer", "index.html"));
   await writeFile(path.join(out, "deck.json"), JSON.stringify(deck));
   await writeFile(path.join(out, ".nojekyll"), "");
   console.log(`Wrote the review page to ${path.relative(repoRoot, out)}/`);
