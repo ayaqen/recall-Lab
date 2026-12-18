@@ -1,12 +1,25 @@
+<p align="center">
+  <img src="docs/images/hero-library.gif" alt="A laptop showing Recall Lab on a long study table in a library commons at dusk, with people working in the background" width="100%">
+</p>
+
 # Recall Lab
+
+[![Check](https://github.com/ayaqen/recall-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/ayaqen/recall-Lab/actions/workflows/ci.yml)
+[![Publish review page](https://github.com/ayaqen/recall-Lab/actions/workflows/pages.yml/badge.svg)](https://github.com/ayaqen/recall-Lab/actions/workflows/pages.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2f5d9e)](LICENSE)
+[![Dependencies: none](https://img.shields.io/badge/dependencies-none-2f5d9e)](package.json)
 
 **Write question-and-answer cards inside your course notes, review them in the browser, and let spaced repetition decide when each card comes back.**
 
+[Open the review page](https://ayaqen.github.io/recall-Lab/) · [Getting started](docs/getting-started.md) · [Writing good cards](docs/writing-good-cards.md) · [Troubleshooting](docs/troubleshooting.md)
+
 Recall Lab is built on two of the best-supported findings in learning research: pulling an answer out of memory teaches more than rereading it, and spreading that practice over days beats cramming. Your notes stay plain Markdown in `courses/`. Your review history stays in your browser. Nothing needs an account, an API key or a package install.
 
-## Start
+![Reviewing cards: show the answer, grade how well you recalled it, and move to the next card](docs/images/demo-review.gif)
 
-Use Node.js 22.12 or newer.
+## Start in two minutes
+
+Use [Node.js](https://nodejs.org/en/download) 22.12 or newer.
 
 ```sh
 git clone https://github.com/ayaqen/recall-Lab.git
@@ -14,28 +27,49 @@ cd recall-Lab
 npm start
 ```
 
-Open [127.0.0.1:4173](http://127.0.0.1:4173). A starter course, *How learning works*, explains the research behind the lab in twelve cards. Press <kbd>Space</kbd> to see the answer, then <kbd>1</kbd> to <kbd>4</kbd> for how well you recalled it.
+Open [127.0.0.1:4173](http://127.0.0.1:4173). A starter course, *How learning works*, explains the research behind the lab in twelve cards. The [getting started guide](docs/getting-started.md) walks through your first session, your first course and studying on your phone.
 
-## Add a course
+## From notes to cards
 
-Copy `courses/_template` to a new folder such as `courses/intro-to-psychology`, rename the heading in its `README.md`, and write notes as usual. Wherever you want to be tested, add a card:
+Copy `courses/_template` to a new folder such as `courses/intro-to-psychology`, rename the heading in its `README.md`, and write notes as usual. Wherever you want to be tested, add a line beginning with `Q:` and one beginning with `A:`.
 
-```markdown
-## Classical conditioning
+![Markdown notes on the left and the index card Recall Lab makes from them on the right](docs/images/notes-to-card.png)
 
-Q: What is a conditioned stimulus?
-A: A once-neutral stimulus that comes to trigger a response after being paired with an unconditioned stimulus.
-```
+The nearest heading travels with the card, answers can include code blocks, and any Markdown file in the course folder counts. Run `npm run check` after editing: it points to any question without an answer, stray `A:` line or repeated question by file and line. [courses/README.md](courses/README.md) has the full format, and [Writing good cards](docs/writing-good-cards.md) shows how to word cards so they stick.
 
-The nearest heading travels with the card, answers can include code blocks, and any Markdown file in the course folder counts. [courses/README.md](courses/README.md) has the full format. Run `npm run check` after editing; it points to any question without an answer, stray `A:` line or repeated question by file and line.
+Worked examples for programming and statistics are in [courses/_examples](courses/_examples/README.md). Code in an answer keeps its formatting:
 
-## Review on your phone
+![A laptop in a computer lab showing a Recall Lab card whose answer is a Python loop](docs/images/lab-laptop.webp)
+
+## Study on your phone
+
+<img src="docs/images/phone-library.webp" alt="A hand holding a phone showing Recall Lab in dark mode, in a library aisle" width="300" align="right">
 
 This copy is published at [ayaqen.github.io/recall-Lab](https://ayaqen.github.io/recall-Lab/) and updates whenever new notes are pushed to `main`.
 
 In your own copy, turn on GitHub Pages once: **Settings → Pages → Build and deployment → Source: GitHub Actions**. The page then lives at `https://<your-username>.github.io/<repository-name>/`. The path is case-sensitive, so match the repository name exactly.
 
+The page follows your device's light or dark setting and fits a phone screen.
+
 Each browser keeps its own progress. To move between your laptop and phone, use **Settings and backup → Download progress** on one and **Load progress from a file** on the other.
+
+<br clear="right">
+
+## See where you stand
+
+When the day's cards are done, the page says when your next review is, and the **Courses** table shows each course's cards, how many you have studied, what is due and your recall rate over the last 30 days.
+
+![A desktop monitor in a glass-walled lab showing Recall Lab's finished day with the courses table](docs/images/lab-monitor.webp)
+
+## Keyboard shortcuts
+
+| Key | Action |
+| --- | --- |
+| <kbd>Space</kbd> or <kbd>Enter</kbd> | Show the answer |
+| <kbd>1</kbd> | Again: you could not recall it |
+| <kbd>2</kbd> | Hard: recalled slowly or partly |
+| <kbd>3</kbd> | Good: recalled correctly |
+| <kbd>4</kbd> | Easy: knew it instantly |
 
 ## Why it works this way
 
@@ -61,9 +95,11 @@ After a recall, the interval is 1 day the first time, 6 days the second, and the
 
 A card's progress is tied to the words of its question. Fixing capitals or spacing keeps it; rewording the question starts a fresh card.
 
-## Before you publish notes
+## Your data
 
-Your `courses/` folder is public when this repository is public. Check your course's policy before posting notes or solutions, and leave out exam questions, graded work and classmates' names. Your review history is never committed; it stays in the browser that made it.
+- Your notes are Markdown files in `courses/`, readable without Recall Lab.
+- Your review history stays in the browser that recorded it. It is never committed or sent anywhere; download a copy from **Settings and backup**.
+- Your `courses/` folder is public when this repository is public. Check your course's policy before posting notes or solutions, and leave out exam questions, graded work and classmates' names.
 
 ## Commands
 
@@ -72,19 +108,24 @@ Your `courses/` folder is public when this repository is public. Check your cour
 | `npm start` | Serve the review page at 127.0.0.1:4173, reading `courses/` fresh on every reload |
 | `npm run check` | List problems in your notes with file and line numbers |
 | `npm run courses` | Show each course and its card count |
-| `npm test` | Run the unit tests for the parser, scheduler, session builder and local server |
+| `npm test` | Run the tests for the parser, scheduler, session builder, local server and documentation links |
 | `npm run build` | Write the page and deck to `_site/`, as the Pages workflow does |
 
 ## Layout
 
 | Path | Contents |
 | --- | --- |
-| `courses/` | Your notes, one folder per course |
+| `courses/` | Your notes, one folder per course, plus `_template` and `_examples` to copy from |
+| `docs/` | Guides and the images in this README |
 | `src/` | Parser, scheduler, progress and session logic, shared by Node and the browser |
 | `lib/` | Course loading and the local server (Node only) |
 | `site/` | The review page |
 | `bin/recall.js` | The command line behind the npm scripts |
 | `test/` | Tests and fixture courses |
+
+## About the images
+
+The scenes around the devices (the library, the lab, the hand holding the phone) were generated with [Higgsfield](https://higgsfield.ai). What appears on every screen is a real screenshot of Recall Lab placed onto the generated display, and the review demos are real recordings of the page.
 
 ## License
 
