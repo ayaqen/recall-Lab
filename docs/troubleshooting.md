@@ -48,6 +48,7 @@ A card's progress is tied to the words of its question. Changing capitals or spa
 - In a fork, open the **Actions** tab and enable workflows.
 - Open the **Actions** tab and make sure the latest **Publish review page** run passed. If `npm run check` fails, the publish stops.
 - The address is case-sensitive: `github.io/recall-Lab/` and `github.io/recall-lab/` are different.
+- The review page is in the `review/` folder of the site, at `github.io/recall-Lab/review/`. The address without `review/` opens the page that introduces Recall Lab.
 
 ## A card shows up on the wrong day
 

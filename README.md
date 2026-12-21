@@ -11,7 +11,7 @@
 
 **Write question-and-answer cards inside your course notes, review them in the browser, and let spaced repetition decide when each card comes back.**
 
-[Open the review page](https://ayaqen.github.io/recall-Lab/) · [Getting started](docs/getting-started.md) · [Writing good cards](docs/writing-good-cards.md) · [Troubleshooting](docs/troubleshooting.md)
+[See it in action](https://ayaqen.github.io/recall-Lab/) · [Open the review page](https://ayaqen.github.io/recall-Lab/review/) · [Getting started](docs/getting-started.md) · [Writing good cards](docs/writing-good-cards.md) · [Troubleshooting](docs/troubleshooting.md)
 
 Recall Lab is built on two of the best-supported findings in learning research: pulling an answer out of memory teaches more than rereading it, and spreading that practice over days beats cramming. Your notes stay plain Markdown in `courses/`. Your review history stays in your browser. Nothing needs an account, an API key or a package install.
 
@@ -26,7 +26,7 @@ Recall Lab is built on two of the best-supported findings in learning research: 
 5. **Space out.** Each success pushes the card further out: answer Good every time and it returns after 1, 6, 15, then 38 days. Again brings it back tomorrow and later in the same session.
 6. **Mix.** Reviewing all courses together alternates their cards.
 
-Watch it at full quality on [the walkthrough page](https://ayaqen.github.io/recall-Lab/explainer/).
+Watch it at full quality on [the walkthrough page](https://ayaqen.github.io/recall-Lab/explainer/), or try each step on [the Recall Lab page](https://ayaqen.github.io/recall-Lab/): answer a card, edit notes and watch the cards and the check update, and grade a card through a run of reviews to see its gaps grow.
 
 ## Start in two minutes
 
@@ -58,9 +58,9 @@ Worked examples for programming and statistics are in [courses/_examples](course
 
 <img src="docs/images/phone-library.webp" alt="A hand holding a phone showing Recall Lab in dark mode, in a library aisle" width="300" align="right">
 
-This copy is published at [ayaqen.github.io/recall-Lab](https://ayaqen.github.io/recall-Lab/) and updates whenever new notes are pushed to `main`.
+This copy's review page is published at [ayaqen.github.io/recall-Lab/review](https://ayaqen.github.io/recall-Lab/review/) and updates whenever new notes are pushed to `main`. The address without `review/` is a page that introduces Recall Lab and lets visitors try it.
 
-In your own copy, turn on GitHub Pages once: **Settings → Pages → Build and deployment → Source: GitHub Actions**. The page then lives at `https://<your-username>.github.io/<repository-name>/`. The path is case-sensitive, so match the repository name exactly.
+In your own copy, turn on GitHub Pages once: **Settings → Pages → Build and deployment → Source: GitHub Actions**. Your review page then lives at `https://<your-username>.github.io/<repository-name>/review/`. The path is case-sensitive, so match the repository name exactly.
 
 The page follows your device's light or dark setting and fits a phone screen.
 
@@ -124,7 +124,8 @@ A card's progress is tied to the words of its question. Fixing capitals or spaci
 | `npm run check` | List problems in your notes with file and line numbers |
 | `npm run courses` | Show each course and its card count |
 | `npm test` | Run the tests for the parser, scheduler, session builder, local server and documentation links |
-| `npm run build` | Write the page and deck to `_site/`, as the Pages workflow does |
+| `npm run build` | Write the site to `_site/`, as the Pages workflow does: the introduction page at its root, the review page and deck in `_site/review/` |
+| `npm run preview` | Build `_site/` and serve it at 127.0.0.1:4175, to check the published site before you push |
 
 ## Layout
 
@@ -135,12 +136,13 @@ A card's progress is tied to the words of its question. Fixing capitals or spaci
 | `src/` | Parser, scheduler, progress and session logic, shared by Node and the browser |
 | `lib/` | Course loading and the local server (Node only) |
 | `site/` | The review page |
+| `landing/` | The page that introduces Recall Lab, published at the root of the site; its demos run the modules in `src/` |
 | `bin/recall.js` | The command line behind the npm scripts |
 | `test/` | Tests and fixture courses |
 
 ## About the images
 
-The scenes around the devices (the library, the lab, the hand holding the phone) were generated with [Higgsfield](https://higgsfield.ai). What appears on every screen is a real screenshot of Recall Lab placed onto the generated display, and the review demos are real recordings of the page. The six-step walkthrough is an HTML animation in [docs/explainer](docs/explainer/index.html), recorded frame by frame.
+The scenes around the devices (the library, the lab, the hand holding the phone) were generated with [Higgsfield](https://higgsfield.ai). What appears on every screen is a real screenshot of Recall Lab placed onto the generated display, and the review demos are real recordings of the page. The six-step walkthrough is an HTML animation in [docs/explainer](docs/explainer/index.html), recorded frame by frame. The introduction page is set in Atkinson Hyperlegible Next and Mono, served from the site itself under the [SIL Open Font License](landing/fonts/OFL.txt).
 
 ## License
 
