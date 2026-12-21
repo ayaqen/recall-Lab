@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // Command line for Recall Lab: check notes, list courses, serve the review page, build the site.
 
-import { cp, mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { formatProblem, loadDeck } from "../lib/deck.js";
-import { createLabServer } from "../lib/server.js";
+import { createLabServer, createStaticServer } from "../lib/server.js";
+import { buildSite } from "../lib/site.js";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const coursesDir = path.join(repoRoot, "courses");
@@ -16,7 +16,9 @@ Commands
   check           Find cards with a missing answer, a stray A: line or a repeated question
   courses         List each course and how many cards it has
   serve [port]    Open the review page at http://127.0.0.1:4173 (or the port you give)
-  build [folder]  Write the review page and deck to a folder for GitHub Pages (default _site)
+  build [folder]  Write the site for GitHub Pages to a folder (default _site): the landing page
+                  at its root and the review page under review/
+  preview [port]  Build _site and serve it at http://127.0.0.1:4175 (or the port you give)
 `;
 
 function plural(count, word) {
@@ -55,36 +57,43 @@ async function build(folder = "_site") {
     console.error(`Choose a folder inside the repository, not ${out}.`);
     return false;
   }
-  await rm(out, { recursive: true, force: true });
-  await mkdir(path.join(out, "src"), { recursive: true });
-  await cp(path.join(repoRoot, "site"), out, { recursive: true });
-  await cp(path.join(repoRoot, "src"), path.join(out, "src"), { recursive: true });
-  await cp(path.join(repoRoot, "docs", "explainer", "index.html"), path.join(out, "explainer", "index.html"));
-  await writeFile(path.join(out, "deck.json"), JSON.stringify(deck));
-  await writeFile(path.join(out, ".nojekyll"), "");
-  console.log(`Wrote the review page to ${path.relative(repoRoot, out)}/`);
+  await buildSite({ repoRoot, out, deck });
+  const where = path.relative(repoRoot, out);
+  console.log(`Wrote the site to ${where}/: the landing page at its root and the review page in ${where}/review/`);
   return true;
 }
 
-function serve(port = "4173") {
+function listen(server, port, { rerun, ready }) {
   const number = Number(port);
   if (!Number.isInteger(number) || number < 1 || number > 65535) {
     console.error(`Port must be a number from 1 to 65535, not ${port}.`);
     process.exitCode = 1;
     return;
   }
-  const server = createLabServer({ repoRoot });
   server.on("error", (error) => {
     console.error(
       error.code === "EADDRINUSE"
-        ? `Port ${number} is busy. Run npm start -- ${number + 1} to use another.`
+        ? `Port ${number} is busy. Run ${rerun} ${number + 1} to use another.`
         : error.message,
     );
     process.exitCode = 1;
   });
   server.listen(number, "127.0.0.1", () => {
-    console.log(`Recall Lab is open at http://127.0.0.1:${number}  (Ctrl+C to stop)`);
+    console.log(`${ready} at http://127.0.0.1:${number}  (Ctrl+C to stop)`);
   });
+}
+
+function serve(port = "4173") {
+  listen(createLabServer({ repoRoot }), port, { rerun: "npm start --", ready: "Recall Lab is open" });
+}
+
+async function preview(port = "4175") {
+  if (!(await build())) return false;
+  listen(createStaticServer({ root: path.join(repoRoot, "_site") }), port, {
+    rerun: "npm run preview --",
+    ready: "The built site is open",
+  });
+  return true;
 }
 
 const [command, ...args] = process.argv.slice(2);
@@ -100,6 +109,9 @@ switch (command) {
     break;
   case "build":
     if (!(await build(args[0]))) process.exitCode = 1;
+    break;
+  case "preview":
+    if (!(await preview(args[0]))) process.exitCode = 1;
     break;
   case undefined:
   case "help":
