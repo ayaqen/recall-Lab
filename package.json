@@ -14,6 +14,8 @@
     "courses": "node bin/recall.js courses",
     "build": "node bin/recall.js build",
     "preview": "node bin/recall.js preview",
+    "landing:install": "npm ci --prefix landing",
+    "landing:dev": "npm run dev --prefix landing",
     "test": "node --test test/*.test.js",
     "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"src/*.js\" --test-coverage-include=\"lib/*.js\" --test-coverage-lines=90 --test-coverage-branches=80 --test-coverage-functions=90 test/*.test.js"
   }

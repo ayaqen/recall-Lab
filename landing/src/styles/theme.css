@@ -1,0 +1,101 @@
+/* Azure Flow, a shadcn/ui theme by Serafim: https://21st.dev/@serafimcloud/themes/azure-flow
+   The first block in each mode is the theme's own tokens, unchanged. The page follows the
+   device's light or dark setting, as the review page does, instead of a .dark class.
+
+   Derived tokens (below the theme's) are added for this page:
+   - --action: the theme's #3280ff measures 3.7:1 under white text, short of the 4.5:1 that
+     normal-size text needs, so filled buttons and link text use the theme's own deeper chart
+     blues. #3280ff stays for rings, accents and large marks.
+   - --grade-*: Again, Hard, Good and Easy keep four distinct colours, because they mean grades.
+     Again is the theme's destructive red and Good its primary blue. */
+
+:root {
+  --background: #ffffff;
+  --foreground: #333333;
+  --card: #ffffff;
+  --card-foreground: #333333;
+  --popover: #ffffff;
+  --popover-foreground: #333333;
+  --primary: #3280ff;
+  --primary-foreground: #ffffff;
+  --secondary: #f2f4f7;
+  --secondary-foreground: #465468;
+  --muted: #f9fafb;
+  --muted-foreground: #677184;
+  --accent: #dff2ff;
+  --accent-foreground: #0830a0;
+  --destructive: #ff3434;
+  --destructive-foreground: #ffffff;
+  --border: #e4e7ec;
+  --input: #e4e7ec;
+  --ring: #3280ff;
+  --chart-1: #3280ff;
+  --chart-2: #115cff;
+  --chart-3: #0040f5;
+  --chart-4: #0131cc;
+  --chart-5: #0830a0;
+  --radius: 1.15rem;
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-md: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 2px 4px -1px rgb(0 0 0 / 0.1);
+  --letter-spacing: 0em;
+
+  /* Derived */
+  --action: var(--chart-2);
+  --action-hover: var(--chart-3);
+  --action-foreground: #ffffff;
+  --link: var(--chart-2);
+  --link-hover: var(--chart-4);
+  --grade-again: var(--destructive);
+  --grade-hard: #d97706;
+  --grade-good: var(--primary);
+  --grade-easy: #16a34a;
+  --terminal: #171717;
+  --terminal-foreground: #e5e5e5;
+  --terminal-muted: #a3a3a3;
+  --terminal-problem: #ff8a8a;
+  --dot: #e4e7ec;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #171717;
+    --foreground: #e5e5e5;
+    --card: #262626;
+    --card-foreground: #e5e5e5;
+    --popover: #262626;
+    --popover-foreground: #e5e5e5;
+    --primary: #3280ff;
+    --primary-foreground: #ffffff;
+    --secondary: #262626;
+    --secondary-foreground: #e5e5e5;
+    --muted: #1f1f1f;
+    --muted-foreground: #a3a3a3;
+    --accent: #2b74e9;
+    --accent-foreground: #bedbff;
+    --destructive: #ff3434;
+    --destructive-foreground: #ffffff;
+    --border: #404040;
+    --input: #404040;
+    --ring: #3280ff;
+    --chart-1: #5ba4ff;
+    --chart-2: #3280ff;
+    --chart-3: #2469ff;
+    --chart-4: #3280ff;
+    --chart-5: #3280ff;
+
+    /* Derived */
+    --action: var(--chart-3);
+    --action-hover: #1a56e0;
+    --link: var(--chart-1);
+    --link-hover: #8cc0ff;
+    --grade-hard: #f59e0b;
+    --grade-good: var(--chart-1);
+    --grade-easy: #22c55e;
+    --terminal: #0f0f0f;
+    --dot: #2a2a2a;
+
+    color-scheme: dark;
+  }
+}

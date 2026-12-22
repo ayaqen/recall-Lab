@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // Command line for Recall Lab: check notes, list courses, serve the review page, build the site.
 
+import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { formatProblem, loadDeck } from "../lib/deck.js";
@@ -9,6 +11,7 @@ import { buildSite } from "../lib/site.js";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const coursesDir = path.join(repoRoot, "courses");
+const landingDir = path.join(repoRoot, "landing");
 
 const HELP = `Usage: node bin/recall.js <command>
 
@@ -17,7 +20,8 @@ Commands
   courses         List each course and how many cards it has
   serve [port]    Open the review page at http://127.0.0.1:4173 (or the port you give)
   build [folder]  Write the site for GitHub Pages to a folder (default _site): the landing page
-                  at its root and the review page under review/
+                  at its root and the review page under review/. Builds the landing page first
+                  when its packages are installed (npm run landing:install)
   preview [port]  Build _site and serve it at http://127.0.0.1:4175 (or the port you give)
 `;
 
@@ -57,9 +61,36 @@ async function build(folder = "_site") {
     console.error(`Choose a folder inside the repository, not ${out}.`);
     return false;
   }
-  await buildSite({ repoRoot, out, deck });
+  if (!buildLanding()) return false;
+  const { landing } = await buildSite({ repoRoot, out, deck });
   const where = path.relative(repoRoot, out);
-  console.log(`Wrote the site to ${where}/: the landing page at its root and the review page in ${where}/review/`);
+  if (landing) {
+    console.log(`Wrote the site to ${where}/: the landing page at its root and the review page in ${where}/review/`);
+  } else {
+    console.log(`Wrote the review page to ${where}/review/. Its front page links there, because the landing page is not built.`);
+    console.log("To include the landing page, run npm run landing:install once, then build again.");
+  }
+  return true;
+}
+
+// The landing page is a React app with its own packages in landing/. Build it when they are
+// installed; otherwise use an earlier build if there is one.
+function buildLanding() {
+  if (!existsSync(path.join(landingDir, "node_modules"))) {
+    if (existsSync(path.join(landingDir, "dist", "index.html"))) {
+      console.log("Using the landing page built earlier: its packages are not installed, so it was not rebuilt.");
+    }
+    return true;
+  }
+  const result = spawnSync("npm", ["run", "build"], {
+    cwd: landingDir,
+    stdio: "inherit",
+    shell: process.platform === "win32",
+  });
+  if (result.status !== 0) {
+    console.error("The landing page did not build. Fix the error above, or run npm run landing:dev to work on it.");
+    return false;
+  }
   return true;
 }
 
