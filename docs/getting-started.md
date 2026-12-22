@@ -89,7 +89,7 @@ When you have your own courses, you can delete `courses/learning-science`, or ke
 
 ## 5. Study on your phone
 
-Push your changes to GitHub. GitHub keeps workflows switched off in a new fork, so open your fork's **Actions** tab and enable them first. Then turn on GitHub Pages once: **Settings → Pages → Build and deployment → Source: GitHub Actions**. The **Publish review page** workflow then builds the site on every push to `main`. Your review page lives at `https://<your-username>.github.io/recall-Lab/review/`, with a page introducing Recall Lab at `https://<your-username>.github.io/recall-Lab/`. The path is case-sensitive.
+Push your changes to GitHub. GitHub keeps workflows switched off in a new fork, so open your fork's **Actions** tab and enable them first. Then turn on GitHub Pages once: **Settings → Pages → Build and deployment → Source: GitHub Actions**. The **Publish review page** workflow then builds the site on every push to `main`. Your review page lives at `https://<your-username>.github.io/recall-Lab/review/`, with a page introducing Recall Lab at `https://<your-username>.github.io/recall-Lab/`. The path is case-sensitive. If you build the site yourself without running `npm run landing:install` first, the introduction page is left out and the front address opens the review page instead.
 
 <p align="center"><img src="images/demo-phone.gif" alt="Reviewing two cards on a phone in dark mode" width="300"></p>
 

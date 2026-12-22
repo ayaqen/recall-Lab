@@ -124,8 +124,10 @@ A card's progress is tied to the words of its question. Fixing capitals or spaci
 | `npm run check` | List problems in your notes with file and line numbers |
 | `npm run courses` | Show each course and its card count |
 | `npm test` | Run the tests for the parser, scheduler, session builder, local server and documentation links |
-| `npm run build` | Write the site to `_site/`, as the Pages workflow does: the introduction page at its root, the review page and deck in `_site/review/` |
+| `npm run build` | Write the site to `_site/`, as the Pages workflow does: the introduction page at its root, the review page and deck in `_site/review/`. Builds the introduction page first when its packages are installed |
 | `npm run preview` | Build `_site/` and serve it at 127.0.0.1:4175, to check the published site before you push |
+| `npm run landing:install` | Install the introduction page's packages (React and Vite) once, so `npm run build` includes it |
+| `npm run landing:dev` | Work on the introduction page with live reload at 127.0.0.1:5173 |
 
 ## Layout
 
@@ -136,13 +138,13 @@ A card's progress is tied to the words of its question. Fixing capitals or spaci
 | `src/` | Parser, scheduler, progress and session logic, shared by Node and the browser |
 | `lib/` | Course loading and the local server (Node only) |
 | `site/` | The review page |
-| `landing/` | The page that introduces Recall Lab, published at the root of the site; its demos run the modules in `src/` |
+| `landing/` | The page that introduces Recall Lab, published at the root of the site: a React app built with Vite and prerendered to HTML with Node. Its demos run the modules in `src/`. It is the only part with packages to install, and studying never needs them |
 | `bin/recall.js` | The command line behind the npm scripts |
 | `test/` | Tests and fixture courses |
 
 ## About the images
 
-The scenes around the devices (the library, the lab, the hand holding the phone) were generated with [Higgsfield](https://higgsfield.ai). What appears on every screen is a real screenshot of Recall Lab placed onto the generated display, and the review demos are real recordings of the page. The six-step walkthrough is an HTML animation in [docs/explainer](docs/explainer/index.html), recorded frame by frame. The introduction page is set in Atkinson Hyperlegible Next and Mono, served from the site itself under the [SIL Open Font License](landing/fonts/OFL.txt).
+The scenes around the devices (the library, the lab, the hand holding the phone) were generated with [Higgsfield](https://higgsfield.ai). What appears on every screen is a real screenshot of Recall Lab placed onto the generated display, and the review demos are real recordings of the page. The six-step walkthrough is an HTML animation in [docs/explainer](docs/explainer/index.html), recorded frame by frame. The introduction page uses the colours of the [Azure Flow theme](https://21st.dev/@serafimcloud/themes/azure-flow) by Serafim, and is set in Atkinson Hyperlegible Next and Mono, served from the site itself under the [SIL Open Font License](landing/public/fonts/OFL.txt).
 
 ## License
 

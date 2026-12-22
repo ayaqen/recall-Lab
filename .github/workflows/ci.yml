@@ -18,6 +18,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: landing/package-lock.json
+      - run: npm run landing:install
       - run: npm run check
-      - run: npm run test:coverage
+      # Builds the landing page too, so the tests can check what it asks for.
       - run: npm run build
+      - run: npm run test:coverage
