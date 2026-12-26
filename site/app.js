@@ -45,16 +45,66 @@ let sessionGrades = [];
 
 // Storage
 
+// Cache the parsed document so an unchanged snapshot keeps its identity. If storage
+// fails, stay in this tab's memory: never replace unsaved answers with an older read.
+let cachedRaw;
+let cachedProgress;
+let memoryOnly = false;
+const storageWarning = "This tab is not saving progress. Use Download progress in Settings before you close it.";
+
 function notify(message) {
-  ui.notice.textContent = message;
-  ui.notice.hidden = !message;
+  const text = [message, memoryOnly && storageWarning].filter(Boolean).join(" ");
+  ui.notice.textContent = text;
+  ui.notice.hidden = !text;
 }
 
-function saveProgress() {
+function latestProgress() {
+  if (memoryOnly) return progress;
   try {
-    localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+    const raw = localStorage.getItem(PROGRESS_KEY);
+    if (raw === cachedRaw) return cachedProgress;
+    let parsed;
+    try {
+      parsed = raw === null ? emptyProgress() : readProgress(JSON.parse(raw));
+    } catch {
+      // Do not overwrite unreadable history unless a recovery copy can be kept.
+      localStorage.setItem(`${PROGRESS_KEY}:unreadable`, raw);
+      parsed = emptyProgress();
+      notify(`Saved progress could not be read. The old copy is kept under ${PROGRESS_KEY}:unreadable.`);
+    }
+    cachedRaw = raw;
+    cachedProgress = parsed;
+    return parsed;
   } catch {
-    notify("This browser is not saving progress, so today's answers will be lost when you close the page. Use Download progress in Settings to keep a copy.");
+    memoryOnly = true;
+    notify("");
+    return progress;
+  }
+}
+
+// All changes to the shared document read, decide and write inside the same lock.
+// Without Web Locks the fresh read still helps sequential use, but is not atomic.
+async function withLatest(change) {
+  const run = () => change(latestProgress());
+  try {
+    if (memoryOnly || !navigator.locks) return run();
+    await navigator.locks.request(PROGRESS_KEY, run);
+  } catch {
+    notify("Could not finish the progress update. Please try again.");
+  }
+}
+
+function saveProgress(next) {
+  progress = next;
+  if (memoryOnly) return;
+  try {
+    const raw = JSON.stringify(next);
+    localStorage.setItem(PROGRESS_KEY, raw);
+    cachedRaw = raw;
+    cachedProgress = next;
+  } catch {
+    memoryOnly = true;
+    notify("");
   }
 }
 
@@ -67,27 +117,18 @@ function saveSettings() {
 }
 
 function loadSaved() {
-  let raw = null;
+  progress = latestProgress();
   try {
-    raw = localStorage.getItem(PROGRESS_KEY);
     const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? "null");
     if (saved && typeof saved === "object") {
       if (Number.isInteger(saved.newPerDay)) settings.newPerDay = clampNew(saved.newPerDay);
       if (typeof saved.course === "string") settings.course = saved.course;
     }
   } catch {
-    return;
+    // Invalid or unavailable settings do not affect study history.
   }
-  if (!raw) return;
-  try {
-    progress = readProgress(JSON.parse(raw));
-  } catch {
-    try {
-      localStorage.setItem(`${PROGRESS_KEY}:unreadable`, raw);
-    } catch {
-      // Nothing more to keep.
-    }
-    notify(`Saved progress in this browser could not be read, so review starts fresh. The old copy is kept under ${PROGRESS_KEY}:unreadable.`);
+  if (!memoryOnly && !navigator.locks && !ui.notice.textContent) {
+    notify("This browser cannot coordinate simultaneous updates. Review in one tab at a time.");
   }
 }
 
@@ -288,27 +329,51 @@ function reveal() {
 
 function answer(grade) {
   if (!current || !revealed) return;
-  if (today() !== day) {
-    lastAnswer = "A new day started, so today's cards were reloaded.";
-    rebuild();
-    return;
-  }
-  const result = recordAnswer(progress, current, grade, day);
-  progress = result.progress;
-  saveProgress();
-  sessionGrades.push(grade);
+  const cardId = current;
+  const answerDay = day;
+  return withLatest((latest) => {
+    // Ignore a repeated click or a course/day change while this tab waited.
+    if (!revealed || current !== cardId || day !== answerDay) return;
+    if (today() !== day) {
+      progress = latest;
+      lastAnswer = "A new day started, so today's cards were reloaded.";
+      rebuild();
+      return;
+    }
+    if (latest !== progress) {
+      const sameCard = (id) => JSON.stringify(progress.cards[id]) === JSON.stringify(latest.cards[id]);
+      const answersToday = (state) => state.log.filter((entry) => entry.id === cardId && entry.day === day).length;
+      const changedCard = !sameCard(cardId) || answersToday(progress) !== answersToday(latest);
+      const eligible = new Set(buildQueue(deck, latest, { day, course: settings.course, newPerDay: settings.newPerDay }));
+      // Preserve this session's Again cards even though their calendar due date is tomorrow.
+      const remaining = queue.filter((id) => eligible.has(id) || (progress.cards[id]?.due > day && sameCard(id)));
+      queue = [...new Set([...remaining, ...eligible])];
+      progress = latest;
+      if (changedCard || !queue.includes(cardId)) {
+        lastAnswer = "Progress changed in another tab. This answer wasn't counted; your queue is up to date.";
+        current = queue[0] ?? null;
+        revealed = false;
+        render();
+        if (current) ui.reveal.focus();
+        return;
+      }
+    }
+    const result = recordAnswer(latest, cardId, grade, day);
+    saveProgress(result.progress);
+    sessionGrades.push(grade);
 
-  if (grade === "again") {
-    queue = requeue(queue, current);
-    lastAnswer = "That card comes back later in this session.";
-  } else {
-    queue = queue.filter((id) => id !== current);
-    lastAnswer = `That card comes back ${whenIs(result.state.due)}.`;
-  }
-  current = queue[0] ?? null;
-  revealed = false;
-  render();
-  if (current) ui.reveal.focus();
+    if (grade === "again") {
+      queue = requeue(queue, current);
+      lastAnswer = "That card comes back later in this session.";
+    } else {
+      queue = queue.filter((id) => id !== current);
+      lastAnswer = `That card comes back ${whenIs(result.state.due)}.`;
+    }
+    current = queue[0] ?? null;
+    revealed = false;
+    render();
+    if (current) ui.reveal.focus();
+  });
 }
 
 // Controls
@@ -327,7 +392,8 @@ function fillCourses() {
 }
 
 function exportProgress() {
-  const blob = new Blob([JSON.stringify(progress, null, 2)], { type: "application/json" });
+  const snapshot = latestProgress();
+  const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: "application/json" });
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
   link.download = `recall-lab-progress-${day}.json`;
@@ -335,39 +401,41 @@ function exportProgress() {
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-  notify(`Downloaded progress for ${plural(Object.keys(progress.cards).length, "card")}.`);
+  notify(`Downloaded progress for ${plural(Object.keys(snapshot.cards).length, "card")}.`);
 }
 
 async function importProgress(file) {
   try {
     const loaded = readProgress(JSON.parse(await file.text()));
     const count = Object.keys(loaded.cards).length;
-    const studied = Object.keys(progress.cards).length;
-    if (studied && !confirm(`Replace progress for ${plural(studied, "card")} in this browser with ${file.name} (${plural(count, "card")})?`)) {
-      return;
-    }
-    progress = loaded;
-    saveProgress();
-    lastAnswer = "";
-    rebuild();
-    notify(`Loaded progress for ${plural(count, "card")} from ${file.name}.`);
+    await withLatest((latest) => {
+      const studied = Object.keys(latest.cards).length;
+      if (studied && !confirm(`Replace progress for ${plural(studied, "card")} in this browser with ${file.name} (${plural(count, "card")})?`)) {
+        return;
+      }
+      saveProgress(loaded);
+      lastAnswer = "";
+      rebuild();
+      notify(`Loaded progress for ${plural(count, "card")} from ${file.name}.`);
+    });
   } catch (error) {
     notify(error instanceof SyntaxError ? `${file.name} is not a JSON file. Choose a file made with Download progress.` : error.message);
   }
 }
 
 function clearProgress() {
-  const studied = Object.keys(progress.cards).length;
-  if (!studied) {
-    notify("There is no progress to clear yet.");
-    return;
-  }
-  if (!confirm(`Clear progress for ${plural(studied, "card")}? This deletes your review history in this browser and cannot be undone.`)) return;
-  progress = emptyProgress();
-  saveProgress();
-  lastAnswer = "";
-  rebuild();
-  notify("Cleared progress. Every card is new again.");
+  return withLatest((latest) => {
+    const studied = Object.keys(latest.cards).length;
+    if (!studied) {
+      notify("There is no progress to clear yet.");
+      return;
+    }
+    if (!confirm(`Clear progress for ${plural(studied, "card")}? This deletes your review history in this browser and cannot be undone.`)) return;
+    saveProgress(emptyProgress());
+    lastAnswer = "";
+    rebuild();
+    notify("Cleared progress. Every card is new again.");
+  });
 }
 
 function isTextField(target) {
