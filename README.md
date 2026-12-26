@@ -66,6 +66,8 @@ The page follows your device's light or dark setting and fits a phone screen.
 
 Each browser keeps its own progress. To move between your laptop and phone, use **Settings and backup → Download progress** on one and **Load progress from a file** on the other.
 
+Review tabs in the same browser share progress. If two tabs grade the same displayed card, the first saved answer counts and the other tab refreshes its queue. Reload any tabs left open from an earlier version. On browsers without Web Locks, review in one tab at a time.
+
 <br clear="right">
 
 ## See where you stand
